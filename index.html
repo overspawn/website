@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gentle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gentle is a modern PvP server: FFA, duels and OneBlock Bedwars. play.gentlemc.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Pixelify+Sans:wght@500&display=swap">
+<style>
+/* Layout: a koi pond hero that the whole page grows out of; then plain, well-spaced sections on a misty
+   green-grey ground. Pink is the one accent and only marks things you can press. */
+:root {
+  --ground: #eef2ef;      /* mist: grey with a little green in it */
+  --surface: #ffffff;
+  --ink: #16211c;
+  --muted: #5b6a63;
+  --line: #d6ded9;
+  --sakura: #e0789b;      /* buttons and links only */
+  --sakura-ink: #ffffff;
+  --sage: #6f9f78;
+  --water: #0f2a2b;       /* the pond is dark in both themes */
+  --water-2: #13393a;
+  --chat: rgba(0, 0, 0, 0.62);
+  --r-plus: #3d9a5c; --r-pro: #d4628f; --r-elite: #b8861c;   /* rank colors, a shade deeper on light ground */
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --pixel: "Pixelify Sans", ui-monospace, monospace;
+  --radius: 10px;
+  --wrap: 1080px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #101614; --surface: #17201d; --ink: #e8efeb; --muted: #9aaba3; --line: #26332e;
+    --sakura: #f094b2; --sakura-ink: #1a0f14; --sage: #8fc29a; --water: #0b2122; --water-2: #10302f;
+    --r-plus: #86d49c; --r-pro: #f29bbd; --r-elite: #f5c46a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #101614; --surface: #17201d; --ink: #e8efeb; --muted: #9aaba3; --line: #26332e;
+  --sakura: #f094b2; --sakura-ink: #1a0f14; --sage: #8fc29a; --water: #0b2122; --water-2: #10302f;
+    --r-plus: #86d49c; --r-pro: #f29bbd; --r-elite: #f5c46a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+.wrap {
+  max-width: var(--wrap); margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+h3 { font-size: 1.25rem; font-weight: 700; }
+p { margin: 0; }
+.label { font: 600 0.78rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); }
+:focus-visible { outline: 2px solid var(--sakura); outline-offset: 3px; border-radius: 4px; }
+
+/* ---- Top bar ---- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--water); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--water) 92%, transparent); backdrop-filter: blur(8px); }
+.bar .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+.brand { font: 800 1.15rem/1 var(--display); letter-spacing: 0.08em; color: #fff; text-decoration: none; }
+.brand span { color: #f4a6c0; }
+.bar nav { display: flex; gap: 22px; margin-left: auto; }
+.bar nav a { color: #cfe0d8; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.bar nav a:hover { color: #fff; }
+@media (max-width: 560px) { .bar nav { gap: 14px; } .bar nav a { font-size: 0.88rem; } }
+
+/* ---- Hero: the pond ---- */
+.pond {
+  position: relative; overflow: hidden; color: #eaf3ef;
+  background: radial-gradient(120% 90% at 70% 20%, var(--water-2), var(--water));
+}
+.pond canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pond .wrap { position: relative; padding-block: clamp(56px, 10vw, 120px) clamp(48px, 8vw, 96px); pointer-events: none; }
+.pond .wrap > * { pointer-events: auto; }
+.pond h1 {
+  font-size: clamp(3.4rem, 11vw, 8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.92;
+  max-width: 10ch;
+}
+.pond h1 em { font-style: normal; color: #f4a6c0; }
+.pond .lede { margin-top: 22px; font-size: clamp(1.05rem, 2vw, 1.25rem); max-width: 34ch; color: #c6d8d0; }
+.join { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.ip {
+  display: inline-flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff;
+  font: 500 1.05rem/1 var(--mono); cursor: pointer;
+}
+.ip:hover { background: rgba(255, 255, 255, 0.13); }
+.ip small { font: 600 0.72rem/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: #9fc6b0; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; padding: 14px 20px; border-radius: var(--radius);
+  background: var(--sakura); color: var(--sakura-ink); font: 600 1rem/1 var(--body); text-decoration: none; border: 0; cursor: pointer;
+}
+.btn:hover { filter: brightness(1.05); }
+.btn.ghost { background: transparent; color: inherit; border: 1px solid currentColor; }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: default; filter: none; }
+.btn.small { justify-self: start; padding: 11px 16px; font-size: 0.95rem; }
+.status { margin-top: 18px; font-size: 0.95rem; color: #9fbfb2; display: flex; align-items: center; gap: 10px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #7a8c85; }
+.dot.on { background: #6fe39a; box-shadow: 0 0 0 4px rgba(111, 227, 154, 0.18); }
+.pond .hint { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 14px; font-size: 0.8rem; color: #7fa596; pointer-events: none; }
+.toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: #fff; color: #16211c; padding: 8px 14px; border-radius: 99px; font-weight: 600; font-size: 0.9rem; }
+
+/* ---- Sections ---- */
+section { padding-block: clamp(56px, 8vw, 96px); }
+section + section { border-top: 1px solid var(--line); }
+.head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 60ch; }
+.head p { color: var(--muted); }
+
+/* Modes */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px 36px; }
+.mode { display: grid; gap: 8px; align-content: start; }
+.mode .tag { font: 600 0.75rem/1 var(--body); color: var(--muted); }
+.mode p { color: var(--muted); font-size: 0.98rem; }
+.mode h3 .soon { font: 600 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sage); margin-left: 8px; vertical-align: middle; }
+
+/* Ranks */
+.ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.rank { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: grid; gap: 18px; align-content: start; }
+.rank .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rank .name { font: 800 1.05rem/1 var(--display); letter-spacing: 0.08em; }
+.rank .price { font: 700 2rem/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rank .price small { font: 500 0.85rem/1 var(--body); color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.rank ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 0.97rem; }
+.rank li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.rank li::before { content: ""; width: 7px; height: 7px; margin: 9px 0 0 4px; background: var(--sage); border-radius: 2px; }
+.rank li.plus-all { color: var(--muted); }
+.rank li.plus-all::before { background: transparent; border: 1.5px solid var(--muted); }
+.rank .btn { width: 100%; }
+.n-plus { color: var(--r-plus); } .n-pro { color: var(--r-pro); } .n-elite { color: var(--r-elite); }
+
+.note { margin-top: 22px; color: var(--muted); font-size: 0.95rem; max-width: 70ch; }
+
+/* Compare table */
+.compare { margin-top: 48px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.95rem; }
+th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 0.78rem/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+td:not(:first-child), th:not(:first-child) { text-align: center; width: 15%; }
+td.y { color: var(--sage); font-weight: 700; }
+td.n { color: var(--line); }
+
+/* Extras: the chat box */
+.extras { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: start; margin-top: 64px; }
+@media (max-width: 820px) { .extras { grid-template-columns: 1fr; } }
+.extra { display: grid; gap: 12px; }
+.extra + .extra { margin-top: 28px; }
+.extra .price { font: 700 1.1rem/1 var(--display); }
+.extra p { color: var(--muted); }
+.mc {
+  background: var(--water) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%23000' fill-opacity='.08'/%3E%3Crect width='4' height='4' fill='%23fff' fill-opacity='.02'/%3E%3C/svg%3E");
+  border-radius: var(--radius); padding: 18px; min-width: 0;
+}
+.mc .lines { background: var(--chat); padding: 10px 12px; display: grid; gap: 4px; font: 500 1.02rem/1.35 var(--pixel); color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45); }
+.mc .lines span.g { color: #aaaaaa; }
+.swatches { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.sw { border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: #fff; border-radius: 6px; padding: 7px 10px; font: 500 0.92rem/1 var(--pixel); cursor: pointer; }
+.sw[aria-pressed="true"] { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
+.mc .cap { margin-top: 12px; font-size: 0.82rem; color: #9fbfb2; }
+.grad { -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+
+/* FAQ */
+.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 40px; }
+.faq h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.faq p { color: var(--muted); font-size: 0.97rem; }
+
+/* Rules */
+.rules { counter-reset: r; list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: 760px; }
+.rules li { counter-increment: r; display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.rules li::before { content: counter(r); font: 700 1.1rem/1.5 var(--display); color: var(--sage); }
+.rules b { display: block; font-weight: 600; }
+.rules span { color: var(--muted); font-size: 0.97rem; }
+
+/* Buy dialog and thank-you note */
+dialog.buy { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--ink); width: min(420px, calc(100vw - 32px)); }
+dialog.buy::backdrop { background: rgba(10, 20, 18, 0.55); }
+dialog.buy form { padding: 24px; display: grid; gap: 10px; }
+dialog.buy label { font-weight: 600; font-size: 0.92rem; margin-top: 6px; }
+dialog.buy input { font: 500 1.05rem/1 var(--mono); padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
+dialog.buy input:focus { outline: 2px solid var(--sakura); outline-offset: 1px; }
+dialog.buy .err { color: #d14a5a; font-size: 0.92rem; }
+dialog.buy .fine { color: var(--muted); font-size: 0.85rem; }
+dialog.buy .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+dialog.buy .btn.ghost { color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.thanks { display: grid; gap: 4px; padding: 16px 18px; margin-bottom: 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--sage); }
+.thanks span { color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-block: 36px; color: var(--muted); font-size: 0.9rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+footer .brand { color: var(--ink); }
+footer .small { margin-left: auto; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">GEN<span>TLE</span></a>
+    <nav aria-label="Sections">
+      <a href="#play">Play</a>
+      <a href="#store">Store</a>
+      <a href="#rules">Rules</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="pond" id="pond">
+    <canvas id="koi" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="label" style="color:#9fc6b0">Modern PvP</p>
+      <h1>Be <em>gentle.</em> Or don't.</h1>
+      <p class="lede">FFA, duels and OneBlock Bedwars. Pick a loadout, drop off the cloud and fight.</p>
+      <div class="join">
+        <button class="ip" id="ip" type="button" aria-label="Copy the server address">
+          <small>Server</small><span id="ipText">play.gentlemc.com</span>
+        </button>
+        <a class="btn ghost" href="https://discord.gg/gentle" style="color:#fff">Discord</a>
+      </div>
+      <p class="status"><span class="dot" id="dot"></span><span id="online">Every fish in this pond is a player online right now.</span></p>
+    </div>
+    <p class="hint">Hover a fish to see who it is</p>
+  </div>
+
+  <section id="play">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Game modes</p>
+        <h2>Three ways to get removed, gently.</h2>
+        <p>Java 1.9 and newer gets the full server. 1.8 players are welcome in OneBlock, which runs on 1.8 combat.</p>
+      </div>
+      <div class="modes">
+        <div class="mode">
+          <span class="tag">Always on</span>
+          <h3>FFA</h3>
+          <p>Build a loadout from a points budget, drop off the cloud platform into the valley, and keep your streak alive. Kills give regen and golden apples.</p>
+        </div>
+        <div class="mode">
+          <span class="tag">/duel &lt;player&gt;</span>
+          <h3>Duels</h3>
+          <p>One on one with your FFA loadout across 15 arenas, from a cherry grove to the End. Fifteen fights can run at once.</p>
+        </div>
+        <div class="mode">
+          <span class="tag">Up to 3 games at once</span>
+          <h3>OneBlock Bedwars</h3>
+          <p>Your island is a quartz block and a bed. Mine the quartz for loot and a better pickaxe, bridge over, break their bed. 1.8 combat.</p>
+        </div>
+        <div class="mode">
+          <span class="tag">In the works</span>
+          <h3>TNT Tag <span class="soon">soon</span></h3>
+          <p>Pass the TNT before it goes off. Last one standing wins.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="store">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Store</p>
+        <h2>Look good. Fight the same.</h2>
+        <p>Every rank is a one-time purchase and it's cosmetic. Nothing here makes you hit harder, and points and crate keys can't be bought.</p>
+      </div>
+
+      <div class="thanks" id="thanks" hidden>
+        <b>Thanks for supporting Gentle.</b>
+        <span>Your purchase shows up in-game within a minute. If you're offline, it's waiting for you next time you join.</span>
+      </div>
+
+      <div class="ranks">
+        <article class="rank">
+          <div class="top"><span class="name n-plus">PLUS</span><span class="price"><span class="amt" data-package="plus">$19.99</span><small>once</small></span></div>
+          <ul>
+            <li>PLUS tag in chat, tab and above your head</li>
+            <li>All 12 solid name colors</li>
+            <li>Chat color and emotes (❤ ★ ¯\_(ツ)_/¯)</li>
+            <li>/tpa to friends</li>
+            <li>OneBlock queue priority</li>
+          </ul>
+          <a class="btn buy" data-package="plus" href="#store" aria-disabled="true">Opens at launch</a>
+        </article>
+        <article class="rank">
+          <div class="top"><span class="name n-pro">PRO</span><span class="price"><span class="amt" data-package="pro">$27.99</span><small>once</small></span></div>
+          <ul>
+            <li class="plus-all">Everything in Plus</li>
+            <li>6 gradient name colors</li>
+            <li>Petal Storm kill effect</li>
+            <li>Starlight trail</li>
+          </ul>
+          <a class="btn buy" data-package="pro" href="#store" aria-disabled="true">Opens at launch</a>
+        </article>
+        <article class="rank">
+          <div class="top"><span class="name n-elite">ELITE</span><span class="price"><span class="amt" data-package="elite">$50</span><small>once</small></span></div>
+          <ul>
+            <li class="plus-all">Everything in Pro</li>
+            <li>A free custom tag</li>
+            <li>Your own join message</li>
+            <li>Royal Crown and Phoenix kill effects, Gilded trail, Comet arrows</li>
+            <li>First in line for OneBlock</li>
+          </ul>
+          <a class="btn buy" data-package="elite" href="#store" aria-disabled="true">Opens at launch</a>
+        </article>
+      </div>
+
+      <div class="compare">
+        <table>
+          <thead><tr><th>Perk</th><th class="n-plus">Plus</th><th class="n-pro">Pro</th><th class="n-elite">Elite</th></tr></thead>
+          <tbody>
+            <tr><td>Rank tag</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td>Solid name colors</td><td class="y">12</td><td class="y">12</td><td class="y">12</td></tr>
+            <tr><td>Gradient name colors</td><td class="n">–</td><td class="y">6</td><td class="y">6</td></tr>
+            <tr><td>Chat color and emotes</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td>/tpa</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td>Rank-only cosmetics</td><td class="n">–</td><td class="y">2</td><td class="y">6</td></tr>
+            <tr><td>Custom tag</td><td class="n">–</td><td class="n">–</td><td class="y">Free</td></tr>
+            <tr><td>Custom join message</td><td class="n">–</td><td class="n">–</td><td class="y">✓</td></tr>
+            <tr><td>OneBlock queue</td><td class="y">Priority</td><td class="y">Priority</td><td class="y">First</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="extras">
+        <div>
+          <div class="extra">
+            <h3>Name color</h3>
+            <span class="price"><span class="amt" data-package="color">$4.99</span></span>
+            <p>No rank needed. You get a voucher in-game: open /vouchers and pick any solid color to keep. Try them in the chat on the right.</p>
+            <a class="btn buy small" data-package="color" href="#store" aria-disabled="true">Opens at launch</a>
+          </div>
+          <div class="extra">
+            <h3>Custom tag</h3>
+            <span class="price"><span class="amt" data-package="tag">$4.99</span></span>
+            <p>Up to 8 letters or numbers after your name, like [GG]. Staff check every tag before it shows, and you can change it once a week.</p>
+            <a class="btn buy small" data-package="tag" href="#store" aria-disabled="true">Opens at launch</a>
+          </div>
+        </div>
+        <div class="mc">
+          <div class="lines" id="chat">
+            <div><span class="g">[+]</span> <b style="color:#f29bbd">PRO</b> <span id="c1">Skilled</span></div>
+            <div><b style="color:#f29bbd">PRO</b> <span id="c2">Skilled</span><span class="g">:</span> gg, that pearl was clean</div>
+            <div><span class="g">TestFriend [GG]:</span> rematch. now.</div>
+          </div>
+          <div class="swatches" id="swatches" role="group" aria-label="Name colors"></div>
+          <p class="cap">Gradients need Pro. On 1.8 a gradient shows as one color.</p>
+        </div>
+      </div>
+
+      <div class="head" style="margin-top:72px;margin-bottom:28px">
+        <h2 style="font-size:clamp(1.4rem,2.6vw,1.8rem)">Questions people ask</h2>
+      </div>
+      <div class="faq">
+        <div><h3>Is any of this pay-to-win?</h3><p>No. Ranks change how you look and a few comfort things like /tpa. Damage, loadouts and kits are the same for everyone.</p></div>
+        <div><h3>Do ranks expire?</h3><p>No. You pay once and keep it.</p></div>
+        <div><h3>Can I buy points or crate keys?</h3><p>No. You earn them by playing: kills, playtime, daily logins and challenges.</p></div>
+        <div><h3>Can I win a rank instead?</h3><p>Yes. The crate has a very rare Plus voucher, plus name color and custom tag vouchers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Rules</p>
+        <h2>Short version: be decent.</h2>
+        <p>Staff use common sense. If something feels like it breaks the spirit of a rule, it probably does.</p>
+      </div>
+      <ol class="rules">
+        <li><div><b>No cheats or unfair mods</b><span>Hacked clients, macros, autoclickers and reach are a ban. LabyMod, Lunar and other normal clients are fine.</span></div></li>
+        <li><div><b>No hate</b><span>No slurs, harassment or threats, in chat, names, tags or skins.</span></div></li>
+        <li><div><b>No bug abuse</b><span>Found a way to break something? Tell staff instead of using it.</span></div></li>
+        <li><div><b>Don't spam or advertise</b><span>No flooding chat and no other servers' IPs.</span></div></li>
+        <li><div><b>No teaming in OneBlock</b><span>It's solo. Working together with another player to win isn't allowed.</span></div></li>
+        <li><div><b>Listen to staff</b><span>If you think a punishment was wrong, ask on Discord instead of arguing in chat.</span></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<dialog class="buy" id="buy" aria-labelledby="buyTitle">
+  <form id="buyForm" novalidate>
+    <h3 id="buyTitle">Buy</h3>
+    <label for="buyName">Your Minecraft username</label>
+    <input id="buyName" name="buyName" autocomplete="username" spellcheck="false" maxlength="16" placeholder="Skilled" required>
+    <p class="err" id="buyError" hidden></p>
+    <p class="fine">It goes to this account. Checkout is handled by Tebex, our payment partner.</p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="buyCancel">Cancel</button>
+      <button type="submit" class="btn" id="buyGo">Continue to checkout</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">GENTLE</span>
+    <span>play.gentlemc.com</span>
+    <a href="https://discord.gg/gentle">Discord</a>
+    <span class="small">Not affiliated with Mojang or Microsoft.</span>
+  </div>
+</footer>
+
+<script>
+// ---- Store (Tebex) ----
+// Your site is the store: Buy asks for the Minecraft username, then Tebex's checkout opens on top of the page.
+// Tebex takes the payment and runs the package's commands on the server. The token below is the PUBLIC
+// webstore token (safe to have in a web page). Never put the private/secret key here.
+var STORE = {
+  token: '15h49-43ed1d0f2a350764657dc1d4c380b5e32113ba0f',
+  packages: { plus: 7851978, pro: 7851979, elite: 7851980, color: 7851982, tag: 7851983 },
+  names: { plus: 'Plus', pro: 'Pro', elite: 'Elite', color: 'Name color', tag: 'Custom tag' }
+};
+(function () {
+  var api = 'https://headless.tebex.io/api/accounts/' + STORE.token;
+  var buttons = document.querySelectorAll('a.buy');
+  buttons.forEach(function (a) {
+    a.removeAttribute('aria-disabled');
+    a.textContent = a.classList.contains('small') ? 'Buy' : 'Buy ' + STORE.names[a.dataset.package];
+    a.addEventListener('click', function (e) { e.preventDefault(); openBuy(a.dataset.package); });
+  });
+
+  // Live prices from Tebex (the numbers in the page are the fallback).
+  fetch(api + '/categories?includePackages=1').then(function (r) { return r.json(); }).then(function (d) {
+    var byId = {};
+    (d.data || []).forEach(function (c) { (c.packages || []).forEach(function (p) { byId[p.id] = p; }); });
+    document.querySelectorAll('.amt').forEach(function (el) {
+      var p = byId[STORE.packages[el.dataset.package]];
+      if (p) el.textContent = '$' + Number(p.total_price).toFixed(2).replace(/\.00$/, '');
+    });
+  }).catch(function () {});
+
+  var dlg = document.getElementById('buy'), form = document.getElementById('buyForm');
+  var input = document.getElementById('buyName'), err = document.getElementById('buyError');
+  var title = document.getElementById('buyTitle'), go = document.getElementById('buyGo');
+  var current = null;
+  function openBuy(pkg) {
+    current = pkg;
+    title.textContent = 'Buy ' + STORE.names[pkg];
+    err.hidden = true; go.disabled = false; go.textContent = 'Continue to checkout';
+    try { input.value = localStorage.getItem('gentle-name') || ''; } catch (e) {}
+    dlg.showModal(); input.focus();
+  }
+  document.getElementById('buyCancel').addEventListener('click', function () { dlg.close(); });
+  function fail(text) { err.textContent = text; err.hidden = false; go.disabled = false; go.textContent = 'Continue to checkout'; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = input.value.trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { fail('Minecraft usernames are 3 to 16 letters, numbers or underscores.'); return; }
+    try { localStorage.setItem('gentle-name', name); } catch (e2) {}
+    go.disabled = true; go.textContent = 'Opening checkout...';
+    var back = location.href.split('#')[0];
+    fetch(api + '/baskets', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: name, complete_url: back + '#thanks', cancel_url: back + '#store', complete_auto_redirect: true })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      if (!res.ok || !res.j.data) {
+        fail(/username/i.test(res.j.title || '') ? "We couldn't find that Minecraft account. Check the spelling." : 'The store is having a moment. Try again in a minute.');
+        return null;
+      }
+      var ident = res.j.data.ident;
+      return fetch('https://headless.tebex.io/api/baskets/' + ident + '/packages', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ package_id: String(STORE.packages[current]), quantity: 1 })
+      }).then(function (r) { if (!r.ok) throw new Error('add'); return ident; });
+    }).then(function (ident) {
+      if (!ident) return;
+      dlg.close();
+      checkout(ident);
+    }).catch(function () { fail('The store is having a moment. Try again in a minute.'); });
+  });
+
+  // Tebex.js popup; falls back to Tebex's own checkout page if the script can't load.
+  function checkout(ident) {
+    var open = function () {
+      try {
+        Tebex.checkout.init({ ident: ident, theme: 'auto', colors: [{ name: 'primary', color: '#e0789b' }, { name: 'secondary', color: '#6f9f78' }] });
+        if (Tebex.checkout.on) Tebex.checkout.on('payment:complete', thanks);
+        Tebex.checkout.launch();
+      } catch (e) { location.href = 'https://pay.tebex.io/' + ident; }
+    };
+    if (window.Tebex) { open(); return; }
+    var sc = document.createElement('script');
+    sc.src = 'https://js.tebex.io/v/1.js';
+    sc.onload = open;
+    sc.onerror = function () { location.href = 'https://pay.tebex.io/' + ident; };
+    document.head.appendChild(sc);
+  }
+  function thanks() {
+    var t = document.getElementById('thanks');
+    t.hidden = false; t.scrollIntoView({ block: 'center' });
+  }
+  if (location.hash === '#thanks') thanks();
+})();
+(function () {
+  // ---- Copy the address ----
+  var ipBtn = document.getElementById('ip');
+  var ipText = document.getElementById('ipText').textContent;
+  var pond = document.getElementById('pond');
+  function toast(text) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = text; pond.appendChild(t);
+    setTimeout(function () { t.remove(); }, 1600);
+  }
+  ipBtn.addEventListener('click', function () {
+    var done = function () { toast('Copied. See you in there.'); burst(); };
+    try {
+      navigator.clipboard.writeText(ipText).then(done, function () { selectIp(); });
+    } catch (e) { selectIp(); }
+  });
+  function selectIp() {
+    var r = document.createRange(); r.selectNodeContents(document.getElementById('ipText'));
+    var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    toast('Press Ctrl+C to copy');
+  }
+
+  // ---- Name colors in the chat box ----
+  var colors = [
+    ['White', '#ffffff'], ['Red', '#ff5555'], ['Gold', '#ffaa00'], ['Yellow', '#ffff55'], ['Green', '#55ff55'],
+    ['Aqua', '#55ffff'], ['Blue', '#5555ff'], ['Pink', '#ff55ff'], ['Dark Red', '#aa0000'], ['Dark Green', '#00aa00'],
+    ['Teal', '#00aaaa'], ['Purple', '#aa00aa'],
+    ['Sunset', 'linear-gradient(90deg,#ffb347,#ff6fae)'], ['Ocean', 'linear-gradient(90deg,#55ffff,#5577ff)'],
+    ['Sakura', 'linear-gradient(90deg,#ffb7d5,#ffffff)'], ['Mint', 'linear-gradient(90deg,#a8ffcf,#3ec9a7)'],
+    ['Fire', 'linear-gradient(90deg,#ffdd55,#ff3333)'], ['Galaxy', 'linear-gradient(90deg,#b57bff,#55ccff)']
+  ];
+  var sw = document.getElementById('swatches');
+  var names = [document.getElementById('c1'), document.getElementById('c2')];
+  function paint(el, value) {
+    el.classList.remove('grad'); el.style.background = ''; el.style.color = '';
+    if (value.indexOf('gradient') >= 0) { el.style.background = value; el.classList.add('grad'); }
+    else el.style.color = value;
+  }
+  colors.forEach(function (c, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw'; b.id = 'sw-' + i;
+    var label = document.createElement('span'); label.textContent = c[0]; b.appendChild(label);
+    paint(label, c[1]);
+    b.setAttribute('aria-pressed', i === 7 ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      sw.querySelectorAll('.sw').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      names.forEach(function (n) { paint(n, c[1]); });
+    });
+    sw.appendChild(b);
+  });
+  names.forEach(function (n) { paint(n, colors[7][1]); });
+
+  // ---- The koi pond: one fish per player online ----
+  var canvas = document.getElementById('koi');
+  var ctx = canvas.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var fish = [], pads = [], ripples = [], petals = [];
+  var mouse = { x: -999, y: -999 };
+  var patterns = [
+    ['#f4f1ea', '#e8613c'], ['#f4f1ea', '#202325'], ['#f08a3c', '#f4f1ea'], ['#f4f1ea', '#e8613c'], ['#f2c14e', '#f4f1ea'], ['#e8613c', '#202325']
+  ];
+  function resize() {
+    var r = pond.getBoundingClientRect(); W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pads = [];
+    var n = Math.max(3, Math.round(W / 260));
+    for (var i = 0; i < n; i++) pads.push({ x: W * (0.45 + Math.random() * 0.55), y: H * Math.random(), r: 18 + Math.random() * 26, a: Math.random() * 6.28 });
+  }
+  function makeFish(name) {
+    var p = patterns[Math.floor(Math.random() * patterns.length)];
+    return { name: name, x: W * (0.35 + Math.random() * 0.65), y: H * Math.random(), a: Math.random() * 6.28, v: 0.18 + Math.random() * 0.17,
+      len: 34 + Math.random() * 18, t: Math.random() * 100, base: p[0], spot: p[1], turn: 0 };
+  }
+  function setPlayers(list) {
+    var keep = {};
+    fish.forEach(function (f) { keep[f.name] = f; });
+    fish = list.slice(0, 40).map(function (n) { return keep[n] || makeFish(n); });
+  }
+  function drawFish(f) {
+    var sway = Math.sin(f.t * 0.18) * 0.35;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
+    var L = f.len, Wd = L * 0.26;
+    // tail
+    ctx.save(); ctx.translate(-L * 0.55, 0); ctx.rotate(sway);
+    ctx.fillStyle = f.base; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-L * 0.25, -Wd * 1.2, -L * 0.42, -Wd * 0.9);
+    ctx.quadraticCurveTo(-L * 0.3, 0, -L * 0.42, Wd * 0.9); ctx.quadraticCurveTo(-L * 0.25, Wd * 1.2, 0, 0); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+    // fins
+    ctx.fillStyle = f.base; ctx.globalAlpha = 0.7;
+    [-1, 1].forEach(function (s) {
+      ctx.beginPath(); ctx.ellipse(L * 0.12, s * Wd * 0.95, L * 0.12, Wd * 0.38, s * (0.7 + sway * 0.4), 0, 6.28); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // body
+    ctx.beginPath();
+    ctx.moveTo(L * 0.5, 0);
+    ctx.bezierCurveTo(L * 0.42, -Wd, -L * 0.2, -Wd * 1.05, -L * 0.58, 0);
+    ctx.bezierCurveTo(-L * 0.2, Wd * 1.05, L * 0.42, Wd, L * 0.5, 0);
+    ctx.fillStyle = f.base; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = f.spot;
+    ctx.beginPath(); ctx.ellipse(L * 0.18, -Wd * 0.2, L * 0.2, Wd * 0.7, 0.3, 0, 6.28); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-L * 0.22, Wd * 0.3, L * 0.16, Wd * 0.55, -0.4, 0, 6.28); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+  function step() {
+    ctx.clearRect(0, 0, W, H);
+    // lily pads
+    pads.forEach(function (p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+      ctx.fillStyle = 'rgba(111, 159, 120, 0.55)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, p.r, 0.35, 6.28 - 0.05); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+    var hover = null;
+    fish.forEach(function (f) {
+      if (!still) {
+        f.t += 0.6;
+        // wander, keep inside the pond, drift away from the cursor
+        f.turn += (Math.random() - 0.5) * 0.012; f.turn *= 0.96; f.a += f.turn;
+        var m = 60;
+        var tx = f.x < m ? 0 : f.x > W - m ? Math.PI : null, ty = f.y < m ? Math.PI / 2 : f.y > H - m ? -Math.PI / 2 : null;
+        var target = tx !== null ? tx : ty;
+        if (target !== null) { var d = Math.atan2(Math.sin(target - f.a), Math.cos(target - f.a)); f.a += d * 0.04; }
+        var dx = f.x - mouse.x, dy = f.y - mouse.y, dist = Math.hypot(dx, dy);
+        if (dist < 90 && dist > 0) { var away = Math.atan2(dy, dx); var dd = Math.atan2(Math.sin(away - f.a), Math.cos(away - f.a)); f.a += dd * 0.08; }
+        var speed = f.v * (dist < 90 ? 2.2 : 1);
+        f.x += Math.cos(f.a) * speed; f.y += Math.sin(f.a) * speed;
+      }
+      drawFish(f);
+      if (Math.hypot(f.x - mouse.x, f.y - mouse.y) < f.len * 0.7) hover = f;
+    });
+    ripples = ripples.filter(function (r) { return r.life > 0; });
+    ripples.forEach(function (r) {
+      r.life -= 1; r.r += 1.4;
+      ctx.strokeStyle = 'rgba(234, 243, 239,' + (r.life / 60 * 0.5) + ')'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.stroke();
+    });
+    petals = petals.filter(function (p) { return p.life > 0; });
+    petals.forEach(function (p) {
+      p.life -= 1; p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += 0.1;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, p.life / 30);
+      ctx.fillStyle = '#f4a6c0'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, 6.28); ctx.fill(); ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+    if (hover && hover.name) {
+      ctx.font = '600 13px Figtree, system-ui, sans-serif';
+      var w = ctx.measureText(hover.name).width + 16;
+      var x = Math.min(W - w - 8, hover.x + 14), y = Math.max(8, hover.y - 34);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(x, y, w, 24, 12); ctx.fill();
+      ctx.fillStyle = '#16211c'; ctx.fillText(hover.name, x + 8, y + 16);
+    }
+    if (!still) requestAnimationFrame(step);
+  }
+  function burst() {
+    var r = ipBtn.getBoundingClientRect(), pr = pond.getBoundingClientRect();
+    var cx = r.left - pr.left + r.width / 2, cy = r.top - pr.top + r.height / 2;
+    for (var i = 0; i < 18; i++) {
+      var a = Math.random() * 6.28, s = 1.5 + Math.random() * 2.5;
+      petals.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, rot: a, life: 60 + Math.random() * 30 });
+    }
+    if (still) step();
+  }
+  pond.addEventListener('pointermove', function (e) {
+    var r = pond.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    if (still) step();
+  });
+  pond.addEventListener('pointerleave', function () { mouse.x = mouse.y = -999; });
+  pond.addEventListener('pointerdown', function (e) {
+    var r = pond.getBoundingClientRect(); ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 4, life: 60 });
+  });
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Live player list (mcsrvstat.us). Needs enable-query=true on the server to list names.
+  var sample = ['Skilled', 'TestFriend', 'Komachi', 'Juam', 'invader', 'Detth', 'PaulFigglebottom'];
+  setPlayers(sample);
+  var online = document.getElementById('online'), dot = document.getElementById('dot');
+  fetch('https://api.mcsrvstat.us/3/' + ipText).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.online) { online.textContent = 'The server is offline right now. These fish are just visiting.'; return; }
+    var n = d.players ? d.players.online : 0;
+    dot.classList.add('on');
+    online.textContent = n + (n === 1 ? ' player' : ' players') + ' online. Every fish in this pond is one of them.';
+    var list = d.players && d.players.list ? d.players.list.map(function (p) { return p.name || p; }) : [];
+    if (list.length) setPlayers(list);
+    else setPlayers(Array.from({ length: Math.min(n, 40) }, function () { return ''; }));
+  }).catch(function () {
+    online.textContent = 'Opening soon. Until then, these fish are just visiting.';
+  });
+  step();
+})();
+</script>
+</body>
+</html>
